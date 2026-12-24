@@ -53,11 +53,19 @@ Changing pages:
 
 ![Switching between the tray, AI and the briefing](docs/pages-en.gif)
 
+Dragging a file:
+
+![Dragging a file to the notch and choosing AirDrop or the tray](docs/tray-en.gif)
+
 On Home, drag the lines between columns to resize them. Point at a column and two small buttons appear at its top right: one shows only that column, and the other tucks it away as an icon at the top.
+
+![Resizing, focusing and tucking away columns](docs/columns-en.gif)
 
 ## Features
 
 You can turn each one on or off in Settings › Features. A feature that is off isn't shown and doesn't run in the background, and anything you saved in it is kept.
+
+![Feature switches in Settings](docs/settings-en.png)
 
 On by default:
 
