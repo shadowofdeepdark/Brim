@@ -1,0 +1,3 @@
+NSAppleEventsUsageDescription = "用来读取滴答清单的任务、在访达当前位置新建文件，以及生成简报时读取收件箱（只读）。";
+NSCalendarsFullAccessUsageDescription = "用来在 Brim 上显示你的日程。";
+NSCameraUsageDescription = "只在你点开「镜子」时使用摄像头。";

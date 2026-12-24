@@ -1,0 +1,3 @@
+NSAppleEventsUsageDescription = "Used to read your TickTick tasks, create files in the current Finder folder, and read your inbox (read-only) when you ask for a briefing.";
+NSCalendarsFullAccessUsageDescription = "Used to show your events in Brim.";
+NSCameraUsageDescription = "Used only while Mirror is open.";
