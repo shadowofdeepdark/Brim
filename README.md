@@ -1,24 +1,47 @@
 # Brim
 
-简体中文 | [English](README.en.md)
+English | [简体中文](README.zh-CN.md)
 
-Brim 把 MacBook 的刘海变成一个随手可用的小面板：看正在播放的歌和今天的日程，暂存文件，打开常用软件，也可以直接问 AI。平时它就是一块刘海，鼠标移上去才展开。
+Brim turns the MacBook notch into a small panel for music, your calendar, files and quick tools. Move the pointer to the notch and click to open it. Move away and it is just a notch again.
 
-用原生 Swift 写成，没有第三方依赖，闲置时几乎不占 CPU。界面有简体中文和英文，第一次打开时跟随系统语言，可以在 设置 › 通用 里切换。
+![Opening Brim, pausing a song, and showing the battery by the notch](docs/open-en.gif)
 
-![展开、播放控制、把电量放到刘海旁](docs/open-zh.gif)
+It is a native Swift app with no third-party dependencies, and it uses almost no CPU when idle. The interface is in English and Simplified Chinese.
 
-## 安装
+[What it does](#what-it-does) · [Install](#install) · [A closer look](#a-closer-look) · [Change it with an AI](#change-it-with-an-ai) · [Privacy](#permissions-and-privacy)
 
-需要 Apple 芯片的 Mac、macOS 14 或更新版本。没有刘海的 Mac 和外接屏也能用，会在屏幕顶部画一个同样的形状。
+## What it does
 
-1. 打开「终端」，装苹果的命令行工具（装过的跳过）：
+![Brim's home page, with each area labelled](docs/overview-en.png)
+
+- **Play and pause music** or video, and skip tracks from the notch.
+- **See today's schedule** from TickTick and Apple Calendar, and add events.
+- **Drop files on the notch** to AirDrop them or keep them handy. You can create new Word, Excel, PowerPoint and text files too.
+- **Open your usual apps** and copy text you use often.
+- **Use small tools**: notes, a mirror, a teleprompter and a switch that keeps the screen awake.
+- **Ask Claude or ChatGPT**, or get a briefing on your email. This is optional and off by default.
+
+You don't need all of it. Every feature has its own switch in Settings.
+
+Drag a file to the notch, then drop it on the left to AirDrop it or on the right to keep it in the tray:
+
+![Dragging a file to the notch](docs/tray-en.gif)
+
+Open notes, the mirror and the teleprompter from the icons at the top right. The mirror shows a drawing here in place of a real camera picture.
+
+![Opening notes, the mirror and the teleprompter](docs/tools-en.gif)
+
+## Install
+
+You need a Mac with Apple silicon and macOS 14 or later. It also works without a notch and on external displays, where Brim draws the same shape at the top of the screen.
+
+1. Open Terminal and install Apple's command line tools, unless you already have them:
 
    ```bash
    xcode-select --install
    ```
 
-2. 下载并安装：
+2. Download and install Brim:
 
    ```bash
    git clone https://github.com/shadowofdeepdark/Brim.git
@@ -26,105 +49,185 @@ Brim 把 MacBook 的刘海变成一个随手可用的小面板：看正在播放
    ./build.sh install
    ```
 
-它会在你的电脑上编译，放进「应用程序」并打开。这里不提供编译好的安装包：Brim 没有苹果的付费开发者签名，从网页下载的成品会被 macOS 拦下。
+This compiles Brim on your Mac, puts it in Applications and opens it. There is no ready-made download because Brim isn't signed with a paid Apple developer certificate, and macOS blocks unsigned apps that come from the web.
 
-更新时在同一个文件夹里运行：
+To update, run `git pull && ./build.sh install` in the same folder. Your settings and data are kept.
 
-```bash
-git pull && ./build.sh install
-```
+## The basics
 
-设置和数据都会保留。
-
-## 怎么用
-
-| 想做什么 | 怎么操作 |
+| To | Do this |
 |---|---|
-| 展开 | 鼠标移到刘海上，点一下或双指下拉 |
-| 收起 | 移开鼠标、上滑，或按 Esc |
-| 换页 | 点左上角的图标，或双指左右横扫 |
-| 切歌 | 收起时在刘海上双指左滑下一首，右滑上一首 |
-| 暂存或隔空投送文件 | 把文件拖到刘海：左边隔空投送，右边放进托盘 |
-| 添加常用软件 | 把软件拖到刘海 |
-| 电量放到刘海旁 | 点一下电池图标，再点取消 |
-| 打开设置 | 右上角的齿轮，或右键刘海 |
+| Open | Move the pointer to the notch, then click or swipe down with two fingers |
+| Close | Move the pointer away, swipe up, or press Esc |
+| Change page | Click the icons at the top left, or swipe sideways with two fingers |
+| Skip a track | With Brim closed, swipe left on the notch for next, right for previous |
+| Open Settings | Click the gear at the top right, or right-click the notch |
 
-换页：
+That is enough to start using it. The rest of this page explains each part in more detail.
 
-![在托盘、AI、简报之间切换](docs/pages-zh.gif)
+## A closer look
 
-拖文件：
+These sections go through every button. Click a heading to open it.
 
-![把文件拖到刘海，选择隔空投送或托盘](docs/tray-zh.gif)
+<details>
+<summary><b>The top bar: what each icon does</b></summary>
 
-主页的栏目可以拖竖线调宽度。鼠标移到某一栏，右上角会出现两个小按钮，一个单独放大这一栏，一个把它缩成顶部的小图标：
+On the left are the pages:
 
-![调整宽度、单独放大、缩小](docs/columns-zh.gif)
+![The icons on the left of the top bar](docs/bar-left-en.png)
 
-## 功能
+On the right are the battery and small tools:
 
-每一项都能在 设置 › 功能 里打开或关闭。关掉的不显示，也不在后台运行；存过的内容会留着。
+![The icons on the right of the top bar](docs/bar-right-en.png)
 
-![设置里的功能开关](docs/settings-zh.png)
+Changing pages:
 
-默认打开：
+![Switching between the tray, AI and the briefing](docs/pages-en.gif)
 
-- **播放器**：显示封面和进度，控制播放。同时开着两个播放器时可以切换。
-- **日历**：滴答清单和苹果日历的日程，有当天、列表、周、月四种视图，可以新增日程。快开始时在刘海旁倒计时。
-- **快捷启动**：常用软件。
-- **托盘**：暂存文件，或新建 Word、Excel、PPT、文本文件。
-- **常用文本**：点一下就复制。
-- **便签**、**提词器**（讲稿在摄像头下方滚动）、**镜子**（用摄像头照一下）。
+</details>
 
-默认关闭，需要时再开：
+<details>
+<summary><b>When Brim is closed</b></summary>
 
-- **AI**：在刘海里问 Claude 或 ChatGPT。要先在电脑上装好 [Claude Code](https://claude.com/claude-code) 或 ChatGPT 并登录，用的是你自己的账号和额度。Claude Code 等你批准操作时，刘海也可以提醒。
-- **Claude 简报**：读「邮件」软件的收件箱，列出要处理和要回复的事。点了才生成。
-- **文渡新文献**：文渡（Waypost）是我写的另一个文献软件，这一项显示它订阅的期刊新文章。没有文渡就不用开。
+You can show the current track, battery, or date and time on either side of the notch. A countdown also appears there before an event starts.
 
-另外还有：刘海旁显示时间、电量或正在播放；暂时不黑屏；四种背景（纯黑、深色玻璃、深色玻璃渐变、透明玻璃）。
+![The closed notch with the current track and battery](docs/collapsed-en.png)
 
-## 让 AI 帮你改
+</details>
 
-你下载的是全部源代码，想改成什么样都可以。在 Brim 文件夹里打开 Claude Code、Codex 或 Cursor，直接说，比如：
+<details>
+<summary><b>Player</b></summary>
 
-> 把日历放到最左边，默认显示月视图，然后重新安装。
+![Player controls](docs/player-en.png)
 
-> 加一个番茄钟，做成主页的一栏。
+If two players are open, a small icon lets you switch between them.
 
-文件夹里的 [AGENTS.md](AGENTS.md) 写明了代码结构、怎么编译和怎么测试，供 AI 参考。改动只影响你自己电脑上的这一份。想分享改动，可以 fork 这个仓库，或者发 Pull Request。
+</details>
 
-## 权限和隐私
+<details>
+<summary><b>Resizing and rearranging columns</b></summary>
 
-Brim 没有服务器，不收集任何数据。macOS 会在你第一次用到某项功能时询问权限，不给也不影响其他功能：
+Point at a column on Home and two small buttons appear at its top right. This works for every column.
 
-| 权限 | 用在哪里 |
+![Resizing a column, showing only one, and tucking one away](docs/columns-en.gif)
+
+</details>
+
+<details>
+<summary><b>Calendar and apps</b></summary>
+
+![Calendar and launcher controls](docs/calendar-en.png)
+
+</details>
+
+<details>
+<summary><b>Files: AirDrop, the tray and new files</b></summary>
+
+What you can do in the tray:
+
+![The tray](docs/tray-en.png)
+
+To create a file:
+
+![The menu for creating a file](docs/new-file-en.png)
+
+</details>
+
+<details>
+<summary><b>Notes, mirror and teleprompter</b></summary>
+
+Notes and the mirror open as extra columns on Home:
+
+![Notes and the mirror](docs/notes-mirror-en.png)
+
+The teleprompter scrolls your script just below the camera, so you can read while looking at it. Brim stays open while you use it.
+
+![Teleprompter controls](docs/teleprompter-en.png)
+
+</details>
+
+<details>
+<summary><b>Snippets: text you use often</b></summary>
+
+![Snippets](docs/snippets-en.png)
+
+</details>
+
+<details>
+<summary><b>AI and the email briefing (off by default)</b></summary>
+
+Turn these on in Settings › Features. Install [Claude Code](https://claude.com/claude-code) or ChatGPT and sign in first. Brim uses your own account and its usage limits.
+
+![Asking a question](docs/ai-en.png)
+
+The briefing reads your inbox in Apple Mail and lists what needs doing or answering:
+
+![The email briefing](docs/briefing-en.png)
+
+Brim can also alert you at the notch when Claude Code is waiting for your approval.
+
+</details>
+
+<details>
+<summary><b>Settings: turning features on and off</b></summary>
+
+![Feature switches in Settings](docs/settings-en.png)
+
+Anything you saved in a feature is kept when you turn it off.
+
+**Waypost papers** shows new articles from the journals you follow in Waypost (文渡), another app of mine for reading research papers. Leave it off if you don't have Waypost.
+
+Settings is also where you change the language, choose which displays show Brim, and pick a background: black, dark glass, dark glass that fades to black at the notch, or clear glass.
+
+</details>
+
+## Change it with an AI
+
+You get the full source code, so you can change anything. Open the Brim folder in Claude Code, Codex or Cursor and say what you want, for example:
+
+> Move the calendar to the far left, show the month view by default, then reinstall.
+
+> Add a Pomodoro timer as a column on Home.
+
+[AGENTS.md](AGENTS.md) tells the AI how the code is organised and how to build and test it. Your changes affect only your own copy.
+
+## About this project
+
+I'm not a professional developer. I made Brim for my own use, and I'm sharing the code in case it's useful to someone else.
+
+I mostly fix problems I run into myself, so I may not maintain it regularly, answer every issue or add requested features. If you'd like to take it further, please do: fork it, change it, or open a pull request.
+
+## Permissions and privacy
+
+Brim has no server and collects no data. macOS asks for permission the first time you use something that needs it. If you say no, everything else still works.
+
+| Permission | Used for |
 |---|---|
-| 自动化：滴答清单、访达、邮件 | 读日程和新增任务；在当前文件夹新建文件；生成简报 |
-| 日历 | 显示和新增苹果日历的日程 |
-| 摄像头 | 镜子，打开时才用 |
-| 辅助功能 | 把问题自动粘贴到其他 AI 软件（默认关闭） |
+| Automation: TickTick, Finder, Mail | Reading your schedule and adding tasks; creating files in the current folder; writing the briefing |
+| Calendars | Showing and adding Apple Calendar events |
+| Camera | Mirror, only while it is open |
+| Accessibility | Pasting your question into another AI app (off by default) |
 
-用到 AI 时，内容会发给对应的公司：
+When you use the AI features, content goes to the company that runs the model:
 
-- 提问时，发出你的问题；问到日程时，还会带上最近的日程。
-- 生成简报时，发出最近几天邮件的发件人、标题和正文开头，由 Claude 处理。Brim 只读邮件，不会回复、删除或标为已读，处理时 Claude 不能联网，也不能动文件。
+- A question sends what you typed. If it is about your schedule, your recent events go with it.
+- A briefing sends the sender, subject and opening of the last few days' emails to Claude. Brim only reads your mail: it never replies, deletes or marks anything as read. While writing the briefing, Claude can't go online or touch your files.
 
-对话记录、便签和简报都只存在你的电脑上，没有加密，位置是 `~/Library/Application Support/Xiaodao/`。
+Chats, notes and briefings stay on your Mac, unencrypted, in `~/Library/Application Support/Xiaodao/`.
 
-## 已知限制
+## Known limits
 
-- 目前只在一台带刘海的 MacBook（macOS 27）上测试过。
-- 播放器用的是苹果没有公开的接口，macOS 大版本更新后可能失效，要等修改。
-- Brim 用本地签名。如果你电脑上有恶意程序冒用同一个标识，可能用到你给 Brim 的权限。
-- 日历按中国版的滴答清单测试，国际版 TickTick 没有试过。
+- Brim has been tested on one MacBook with a notch, running macOS 27.
+- The player relies on an interface Apple doesn't document, so a major macOS update may break it until the code is changed.
+- Brim is signed locally. A malicious program on your Mac that copies its identifier could use the permissions you gave Brim.
+- The calendar was tested with the Chinese edition of TickTick (滴答清单). The international edition hasn't been tried.
 
-## 卸载
+## Uninstall
 
-先在 设置 › 通用 里关掉「登录时启动」；开过 Claude Code 批准提醒的，也在 设置 › AI 里关掉。然后退出 Brim，把「应用程序」里的 Brim 移到废纸篓。
+Turn off "Open at login" in Settings › General. If you turned on alerts for Claude Code, turn those off in Settings › AI too. Then quit Brim and move it from Applications to the Trash.
 
-想连数据一起删，再把 `~/Library/Application Support/Xiaodao/` 文件夹移到废纸篓。托盘里新建的文件也在这个文件夹里，删之前看一眼。
+To remove your data as well, move `~/Library/Application Support/Xiaodao/` to the Trash. Files you created in the tray are in there, so check it first.
 
-## 许可
+## License
 
-[MIT](LICENSE)。可以自由使用、修改和分享。
+[MIT](LICENSE). Use it, change it and share it freely.

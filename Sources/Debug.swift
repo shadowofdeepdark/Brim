@@ -163,6 +163,42 @@ import SwiftUI
                 }
                 jobs.waitUntilAllOperationsAreFinished(); print("录了 \(n) 帧"); fflush(stdout)
             }
+        case "ax":   // ax 文件 [win]：列出每个按钮的名字和在窗口里的位置（左上角为原点）
+            let w = a.split(separator: " ").map(String.init), num = i.debugWindow
+            guard let f = w.first, let win = w.count > 1 ? NSApp.windows.first(where: { $0.styleMask.contains(.titled) }) : NSApp.windows.first(where: { $0.windowNumber == num }) else { return }
+            var rows: [String] = []
+            func walk(_ o: Any, _ depth: Int) {
+                guard depth < 60, let e = o as? NSObject else { return }     // SwiftUI 的元素只实现了方法，没有声明协议
+                func get(_ s: String) -> Any? { e.responds(to: Selector((s))) ? e.value(forKey: s) : nil }
+                let r = (get("accessibilityFrame") as? NSValue)?.rectValue ?? .zero, t = [get("accessibilityLabel"), get("accessibilityTitle"), get("accessibilityHelp")].compactMap { $0 as? String }.first { !$0.isEmpty } ?? "", v = (get("accessibilityValue") as? String) ?? ""
+                if !t.isEmpty || !v.isEmpty { rows.append([(get("accessibilityRole") as? String) ?? "-", t, v.replacingOccurrences(of: "\n", with: " "), "\(Int(r.minX - win.frame.minX))", "\(Int(win.frame.maxY - r.maxY))", "\(Int(r.width))", "\(Int(r.height))"].joined(separator: "\t")) }
+                for c in (get("accessibilityChildren") as? [Any]) ?? [] { walk(c, depth + 1) }
+            }
+            NSApp.setValue(true, forKey: "accessibilityEnhancedUserInterface")
+            if let v = win.contentView { walk(v, 0) }
+            try? rows.joined(separator: "\n").write(toFile: f, atomically: true, encoding: .utf8); out("ax \(rows.count)")
+        case "menushot":   // menushot x y 文件：点一下弹出菜单，截下自己的所有窗口后关掉菜单
+            let w = a.split(separator: " ", maxSplits: 2).map(String.init); guard w.count == 3 else { return }
+            let x = (i.debugPanelWidth - i.model.width) / 2 + nums[0], y = nums[1], pid = Int(getpid()), base = i.debugWindow
+            let t = Timer(timeInterval: 0.05, repeats: false) { _ in MainActor.assumeIsolated { i.debugMouse(.leftMouseDown, x, y); i.debugMouse(.leftMouseUp, x, y) } }
+            RunLoop.main.add(t, forMode: .common)
+            Thread.detachNewThread {
+                Thread.sleep(forTimeInterval: 0.6)
+                for (c, k) in [("\u{F701}", 125), ("\u{F703}", 124)] as [(String, UInt16)] {
+                    CFRunLoopPerformBlock(CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue) { MainActor.assumeIsolated { NSEvent.menuKey(c, k) } }
+                    CFRunLoopWakeUp(CFRunLoopGetMain()); Thread.sleep(forTimeInterval: 0.35)
+                }
+                let all = (CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []).filter { $0[kCGWindowOwnerPID as String] as? Int == pid }
+                var ids: [Int] = all.compactMap { d in guard let n = d[kCGWindowNumber as String] as? Int, n == base || (d[kCGWindowLayer as String] as? Int ?? 0) >= 101 else { return nil }; return n }
+                if !ids.contains(base) { ids.append(base) }
+                typealias Fn = @convention(c) (CGRect, CFArray, UInt32) -> Unmanaged<CGImage>?
+                var raw = ids.map { UnsafeRawPointer(bitPattern: $0) }
+                if let q = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImageFromArray"), let arr = CFArrayCreate(nil, &raw, raw.count, nil), let img = unsafeBitCast(q, to: Fn.self)(.null, arr, 1)?.takeRetainedValue() {
+                    try? NSBitmapImageRep(cgImage: img).representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: w[2])); print("menushot \(ids.count) 层 \(img.width)x\(img.height)")
+                }
+                CFRunLoopPerformBlock(CFRunLoopGetMain(), CFRunLoopMode.commonModes.rawValue) { MainActor.assumeIsolated { NSEvent.menuKey("\u{1b}", 53); NSEvent.menuKey("\u{1b}", 53) } }
+                CFRunLoopWakeUp(CFRunLoopGetMain()); fflush(stdout)
+            }
         case "lang?": out("英文=\(Lang.en) 设置=\(Pref.d.string(forKey: "language") ?? "-") 系统=\(Locale.preferredLanguages.first ?? "-")")
         case "switch":   // 点设置窗口里的第几个开关
             func all(_ v: NSView) -> [NSSwitch] { (v as? NSSwitch).map { [$0] } ?? v.subviews.flatMap(all) }
@@ -263,5 +299,12 @@ import SwiftUI
         case "pref": let kv = a.split(separator: "=", maxSplits: 1); if kv.count == 2 { let v = String(kv[1]); if v == "true" || v == "false" { Pref.d.set(v == "true", forKey: String(kv[0])) } else if let n = Int(v) { Pref.d.set(n, forKey: String(kv[0])) } else { Pref.d.set(v, forKey: String(kv[0])) }; s.tick() }
         default: out("?")
         }
+    }
+}
+
+private extension NSEvent {
+    /// 给自己正开着的菜单发一个按键
+    static func menuKey(_ c: String, _ code: UInt16) {
+        if let e = keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: 0, context: nil, characters: c, charactersIgnoringModifiers: c, isARepeat: false, keyCode: code) { NSApp.postEvent(e, atStart: false) }
     }
 }

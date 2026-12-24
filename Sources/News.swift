@@ -280,7 +280,7 @@ struct NewsCard: View {
                         SnippetStore.copy(NewsStore.plain(b.text)); copied = true; DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { copied = false }
                     }
                     action(T("重新生成", "Regenerate"), "arrow.clockwise") { store.generate() }
-                    Text(T("\(Clock.long(b.date)) \(Clock.time(b.date)) 生成", "\(Clock.long(b.date)) \(Clock.time(b.date))") + (b.note.map { $0.isEmpty ? "" : "，" + $0 } ?? "")).font(.system(size: 10.5)).foregroundStyle(Color.faint)
+                    Text(T("\(Clock.long(b.date)) \(Clock.time(b.date)) 生成", "\(Clock.long(b.date)) \(Clock.time(b.date))") + (b.note.map { $0.isEmpty ? "" : T("，", ", ") + $0 } ?? "")).font(.system(size: 10.5)).foregroundStyle(Color.faint)
                     if let p = store.problem { Text(p).font(.system(size: 10.5)).foregroundStyle(.orange).lineLimit(1) }
                 }
             }

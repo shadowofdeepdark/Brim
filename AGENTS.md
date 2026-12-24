@@ -58,6 +58,6 @@ tools/try.sh demo "visible 1" "open home" "shot /tmp/brim.png"
 tools/try.sh stop
 ```
 
-`shot` saves a picture of Brim's own window. All commands are in `Debug.swift`. Useful ones are `open <module>`, `close`, `press <x> <y>` (a real mouse event, measured from the panel's top left), `feature <module> 0|1`, `settings`, `pane <name>`, `shotwin <file>` and `lang zh|en`. Avoid `ask` and `brief` unless the user agrees: they call the user's real AI account.
+`shot` saves a picture of Brim's own window. All commands are in `Debug.swift`. Useful ones are `open <module>`, `close`, `press <x> <y>` (a real mouse event, measured from the panel's top left), `feature <module> 0|1`, `settings`, `pane <name>`, `shotwin <file>`, `lang zh|en` and `ax <file>` (lists every button with its position). Avoid `ask` and `brief` unless the user agrees: they call the user's real AI account.
 
 Test new buttons with `press`, because a button can be visible and still sit outside the clickable area. Check both languages, since English labels are longer.
